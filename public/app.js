@@ -259,7 +259,7 @@ function coachPanel() {
   const tips = coachDeck();
   if (coachIndex >= tips.length) coachIndex = 0;
   const item = tips[coachIndex], label = item ? `${item.role === "mentor" ? "💡 Teaching" : "🚀 Learning"} · ${item.skill}` : "Your skills";
-  return `<section class="coach-panel" aria-label="Daily coach" tabindex="0" aria-describedby="coach-help"><div class="coach-header"><div class="coach-title"><div class="eyebrow" id="coach-eyebrow">${item?.custom ? "Custom skill · smart coaching mode" : "Daily coach · curated locally"}</div><h2>One useful idea, right now.</h2></div><button class="btn outline small coach-pin" data-coach="pin" aria-pressed="${coachPinned}">${coachPinned ? "Unpin tip ✓" : "Pin tip"}</button></div><p id="coach-help" class="sr-only">Tips change automatically. Use left and right arrow keys or swipe to browse. Pin to pause.</p><div class="coach-tip" id="coach-tip"><span class="coach-context">${E(label)}</span><span id="coach-tip-text">${E(item?.text || "Add a skill to get coaching tips.")}</span></div><div class="coach-bottom"><div class="coach-progress" aria-label="Choose a coaching tip group">${coachDots(tips.length)}</div><span class="coach-count">${tips.length ? `${coachIndex+1} / ${tips.length}` : "No tips"}</span><div class="coach-actions"><button class="btn text" data-coach="copy" ${tips.length ? "" : "disabled"}>Copy</button></div></div></section>`;
+  return `<section class="coach-panel" aria-label="Daily coach" tabindex="0" aria-describedby="coach-help"><div class="coach-header"><div class="coach-title"><div class="eyebrow" id="coach-eyebrow">${item?.custom ? "Custom skill · smart coaching mode" : "Daily coach · curated locally"}</div><h2>One useful idea, right now.</h2></div><button class="btn outline small coach-pin" data-coach="pin" aria-pressed="${coachPinned}">${coachPinned ? "Unpin tip ✓" : "Pin tip"}</button></div><p id="coach-help" class="sr-only">Tips change automatically. Use left and right arrow keys or swipe to browse. Pin to pause.</p><div class="coach-tip" id="coach-tip"><span class="coach-context">${E(label)}</span><span id="coach-tip-text">${E(item?.text || "Add a skill to get coaching tips.")}</span></div><div class="coach-bottom"><div class="coach-progress" aria-label="Choose a coaching tip group">${coachDots(tips.length)}</div><div class="coach-actions"><button class="btn text" data-coach="copy" ${tips.length ? "" : "disabled"}>Copy</button></div></div></section>`;
 }
 function updateCoachTip() {
   const tips=coachDeck(), text=$("#coach-tip-text"), tip=$("#coach-tip");
@@ -268,7 +268,6 @@ function updateCoachTip() {
   const item=tips[coachIndex]; text.textContent=item.text;
   $(".coach-context").textContent=`${item.role === "mentor" ? "💡 Teaching" : "🚀 Learning"} · ${item.skill}`;
   $("#coach-eyebrow").textContent=item.custom ? "Custom skill · smart coaching mode" : "Daily coach · curated locally";
-  $(".coach-count").textContent=`${coachIndex+1} / ${tips.length}`;
   const current=Math.floor(coachIndex*Math.min(5,tips.length)/tips.length);
   document.querySelectorAll("[data-coach-index]").forEach((el,i)=>{el.classList.toggle("active",i===current);if(i===current)el.setAttribute("aria-current","true");else el.removeAttribute("aria-current");});
   tip.classList.remove("tip-animate"); void tip.offsetWidth; tip.classList.add("tip-animate");
