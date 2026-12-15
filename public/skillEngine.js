@@ -191,6 +191,16 @@ quiz:[
 ['What does recall measure for a positive class?','True positives divided by actual positives','True positives divided by predicted positives','Correct negatives divided by all rows','The median prediction','Recall measures how many actual positive cases are found.']
 ]]}
 };
+// Extra field-specific coaching extends the original curated banks.
+const more={
+'Python Programming':{mentor:['Ask the learner to turn a repeated block into a function and add a test for an empty input.','Compare two ways to handle a missing CSV column and explain when to raise an exception.','Trace a list mutation through two variables that reference the same object.'],learner:['Use enumerate to report the line number of an invalid row in a CSV import.','Replace a broad except block with a specific exception and verify the traceback.','Write a small function that counts words, then test mixed case and punctuation.']},
+'Graphic Designing':{mentor:['Review a flyer in grayscale to identify weak contrast before choosing accent colors.','Ask the learner to align text and images to a common grid, then compare against the original.','Compare the readability of two type scales at mobile poster size.'],learner:['Set up a poster with a baseline grid and align its heading, date and venue to consistent columns.','Export the same flyer as PNG and PDF, then compare text sharpness at full size.','Use whitespace to separate the main event details before adding decorative elements.']},
+'Web Development':{mentor:['Inspect a form with browser devtools and explain how its label connects to its input.','Demonstrate a keyboard-only route through a modal, including where focus returns on close.','Ask the learner to reproduce and fix a layout overflow at a narrow viewport.'],learner:['Use devtools to find the element causing horizontal overflow at a 375-pixel viewport.','Build a form with a label, required field and visible error message, then test it with a keyboard.','Fetch a local JSON file and show distinct loading, success and failure states.']},
+'Video Editing':{mentor:['Compare two cuts of the same dialogue and explain how reaction shots affect pacing.','Show how room tone can bridge a dialogue cut without an audible gap.','Ask the learner to match the brightness of two adjacent clips using a waveform monitor.'],learner:['Cut a 20-second sequence to a clear beginning, action and reaction without using transitions.','Normalize dialogue levels, add room tone and check the result through headphones.','Export a short clip in two resolutions and compare text legibility on a phone.']},
+'UI/UX Design':{mentor:['Observe a partner completing a task without prompting and record where they hesitate.','Compare two screen layouts using a single primary action and an explicit visual hierarchy.','Review an error message for what happened, how to recover and where focus goes next.'],learner:['Sketch a three-step user flow and mark the point where a user could make an error.','Test your form using only a keyboard and record any missing focus indicator.','Create an empty state that explains the next action without relying on an icon alone.']},
+'Digital Marketing':{mentor:['Use one campaign goal to distinguish an impression metric from a completed action.','Ask the learner to tag two sample links consistently and explain how to compare their sources.','Review a campaign report for its denominator before discussing the conversion rate.'],learner:['Draft two headlines for the same audience and action, changing only the headline variable.','Calculate registrations divided by visits for a sample campaign and state the denominator.','Check a tagged campaign link opens the intended page and retains its source parameters.']},
+'Data Science':{mentor:['Ask the learner to compare row counts before and after joining tables with duplicate keys.','Demonstrate how fitting a scaler before a train-test split leaks information.','Use a confusion matrix to explain the trade-off between precision and recall.'],learner:['Check a CSV for duplicate identifiers and missing values before grouping its rows.','Create a train-test split before fitting any preprocessing steps to the training data.','Compute precision and recall from a small confusion matrix and verify both denominators.']}
+};
 const clean = (v,n=150) => String(v ?? "").trim().slice(0,n);
   // Explicit aliases; only unique, close typo corrections are automatic.
   const aliases = {
@@ -242,7 +252,7 @@ function resolve(skill){
 }
 function coach(skill,role){
   const name=resolve(skill);
-  if(name) return [...domains[name][role==='mentor'?'mentor':'learner']];
+  if(name) { const type=role==='mentor'?'mentor':'learner'; return [...domains[name][type], ...more[name][type]]; }
   const subject=normalizeSkill(skill); if(!subject)return [];
   return role==='mentor' ? [
     `Break ${subject} into a 15-minute demonstration and a hands-on mini-drill.`,

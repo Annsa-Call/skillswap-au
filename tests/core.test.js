@@ -34,8 +34,8 @@ const required = [
 ];
 assert.deepEqual(E.skills, required);
 for (const name of required) {
-  assert.equal(E.coach(name, "mentor").length, 5);
-  assert.equal(E.coach(name, "learner").length, 5);
+  assert.equal(E.coach(name, "mentor").length, 8);
+  assert.equal(E.coach(name, "learner").length, 8);
   assert.equal(E.syllabus(name).length, 12);
   for (const tier of ["easy", "medium", "hard"]) {
     let q = E.quiz(name, tier);
@@ -51,7 +51,7 @@ for (const name of required) {
 assert.equal(E.resolve("python"), "Python Programming");
 for (const skill of ["video editing!", "video editting", "video editor"]) {
   assert.equal(E.resolve(skill), "Video Editing");
-  assert.equal(E.coach(skill,"mentor").length,5);
+  assert.equal(E.coach(skill,"mentor").length,8);
   assert.deepEqual(E.syllabus(skill), E.syllabus("Video Editing"));
   assert.deepEqual(E.quiz(skill,"easy"), E.quiz("Video Editing","easy"));
 }

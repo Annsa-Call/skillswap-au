@@ -40,7 +40,7 @@ Local development requires Node. Visitors to the deployed URL need only a browse
 
 ## Judge walkthrough
 
-1. The **Daily coach** at the top uses the selected profile's offered or desired skill. Switch Mentor/Learner, change skills, pin, or choose Next. Tips rotate every eight seconds unless pinned or reduced motion is enabled.
+1. The **Daily coach** automatically cycles tips for the active profile’s offered and desired skills. Tips rotate every eight seconds; pin or hover to pause. Swipe or focus the card and use the arrow keys to browse, including when reduced motion is enabled.
 2. Select Ayesha and open **Your matches**. Bilal is a reciprocal match: Python Programming for Graphic Designing. Preview the 12-week roadmap and checkpoint questions.
 3. Send a request. In **Judge mode**, switch to Bilal, open **Exchanges**, and accept. Open **12-week roadmap**, the learning track is selected automatically; choose a matching skill if several are available, and start it. To review a partner’s existing track, use its review button in Exchanges.
 4. Tick a week to update the progress bar. Choose **Customize syllabus together** to edit, add, remove, or reorder modules and add a note. Save; each participant must separately click **Agree to syllabus** in Judge mode. Any later syllabus edit clears those confirmations.
@@ -48,7 +48,7 @@ Local development requires Node. Visitors to the deployed URL need only a browse
 6. Switch to Sara and open **Your matches** to see the Video Editing → UI/UX Design → Digital Marketing three-person discovery circle. Group requests are not implemented; arrange separate exchanges.
 7. The accepted exchange also supports a scheduling note, completion rating and self-reported hours. **Reset demo** clears the current browser's demo after confirmation.
 
-The skill library contains 5 mentor tips, 5 learner tips, 12 weekly modules and 15 explained questions per skill for Python Programming, Graphic Designing, Web Development, Video Editing, UI/UX Design, Digital Marketing and Data Science. These are curated materials, not generative AI. For an unrecognized custom skill, the coach provides clearly labeled general session prompts; it does not invent technical lessons or quiz answers. An accepted exchange can start a blank 12-week outline and customize it together. Known aliases such as Python and Graphic Design resolve to their curated skill.
+The skill library contains 8 mentor tips, 8 learner tips, 12 weekly modules and 15 explained questions per skill for Python Programming, Graphic Designing, Web Development, Video Editing, UI/UX Design, Digital Marketing and Data Science. These are curated materials, not generative AI. For an unrecognized custom skill, the coach provides clearly labeled general session prompts; it does not invent technical lessons or quiz answers. An accepted exchange can start a blank 12-week outline and customize it together. Known aliases such as Python and Graphic Design resolve to their curated skill.
 
 ## Important limitations
 

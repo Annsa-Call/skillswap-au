@@ -222,9 +222,7 @@ function formPage() {
   return `<div class="page-head"><div><div class="eyebrow">Introduce yourself</div><h1>${s ? "Edit your profile." : "Start sharing skills."}</h1><p>Tell the community what you can teach and what you want to learn.</p></div></div><div class="card form-card"><div id="form-error" aria-live="polite"></div><form id="profile-form"><div class="form-grid"><div class="field"><label for="name">Your name *</label><input class="input" id="name" name="name" required maxlength="100" value="${E(s?.name || "")}" placeholder="e.g. Ammar Khan"></div><div class="field"><label for="department">Department *</label><input class="input" id="department" name="department" required maxlength="100" value="${E(s?.department || "")}" placeholder="e.g. Computer Science"></div><div class="field full"><label for="bio">A little about you</label><textarea class="input" id="bio" name="bio" maxlength="150" placeholder="What do you love learning?">${E(s?.bio || "")}</textarea></div><div class="field full"><label for="availability">Availability</label><select class="input" id="availability" name="availability">${availability.map((a) => `<option ${a === (s?.availability || "Flexible") ? "selected" : ""}>${a}</option>`).join("")}</select></div>${["offered", "wanted"].map((type) => `<div class="field full"><label for="${type}">${type === "offered" ? "Skills you can teach" : "Skills you want to learn"} *</label><div class="tag-entry"><input class="input skill-input" id="${type}" data-kind="${type}" maxlength="150" list="skill-suggestions" placeholder="Type a skill"><button class="btn outline small" type="button" data-add="${type}">Add skill</button></div><div id="chips-${type}">${editableChips(type)}</div><p class="hint">Add multiple skills using Enter, comma, or the Add skill button.</p></div>`).join("")}</div><datalist id="skill-suggestions">${C.uniq([...window.SkillEngine.skills, ...db.students.flatMap(s => [...s.offered, ...s.wanted])]).map(x => `<option value="${E(x)}"></option>`).join("")}</datalist><div class="form-actions"><button class="btn" type="submit">${s ? "Save changes" : "Create profile"} →</button><button class="btn outline" type="button" data-page="profile">Cancel</button></div></form></div>`;
 }
 const Eng = window.SkillEngine;
-let coachMode = "mentor",
-  coachSkillIndex = 0,
-  coachIndex = 0,
+let coachIndex = 0,
   coachPinned = false;
 let activeExchange = "",
   planDirection = "auto",
@@ -234,29 +232,46 @@ let activeExchange = "",
   quizOpen = false,
   quizTier = "easy",
   quizReview = null;
+let coachCacheKey = "", coachCache = [];
 function coachDeck() {
-  const skills = coachMode === "mentor" ? me().offered : me().wanted;
-  if (coachSkillIndex >= skills.length) coachSkillIndex = 0;
-  const skill = skills[coachSkillIndex] || "";
-  return { skills, skill, tips: Eng.coach(skill, coachMode), custom: !!skill && !Eng.resolve(skill) };
+  const profile = me();
+  const key = JSON.stringify([profile.id, profile.offered, profile.wanted]);
+  if (key === coachCacheKey) return coachCache;
+  const groups = [
+    ...me().offered.map(skill => ({skill, role: "mentor"})),
+    ...me().wanted.map(skill => ({skill, role: "learner"}))
+  ].map(group => ({...group, tips: Eng.coach(group.skill,group.role)}));
+  const tips = [];
+  for (let i=0; i<Math.max(0,...groups.map(g=>g.tips.length)); i++) {
+    for (const group of groups) if(group.tips[i]) tips.push({text:group.tips[i],skill:group.skill,role:group.role,custom:!Eng.resolve(group.skill)});
+  }
+  coachCacheKey = key;
+  coachCache = tips;
+  return tips;
 }
 let coachElapsed = 0, coachLastTick = 0;
 const coachReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+function coachDots(total) {
+  const count=Math.min(5,total), active=Math.floor(coachIndex*count/total);
+  return Array.from({length:count},(_,i)=>`<button type="button" class="coach-dot ${i===active?'active':''}" data-coach-index="${Math.ceil(i*total/count)}" aria-label="Jump to group ${i+1} of ${count}" ${i===active?'aria-current="true"':''}><span></span></button>`).join("");
+}
 function coachPanel() {
-  let d = coachDeck();
-  if (coachIndex >= d.tips.length) coachIndex = 0;
-  const tip = d.tips[coachIndex] || `Add a skill to get coaching tips.`;
-  return `<section class="coach-panel" aria-label="Daily coach"><div class="coach-header"><div class="coach-title"><div class="eyebrow">${d.custom ? "Custom skill · smart coaching mode" : "Daily coach · curated locally"}</div><h2>One useful idea, right now.</h2></div><div class="coach-controls"><div class="coach-segmented" role="group" aria-label="Coaching mode"><button class="coach-toggle ${coachMode === "mentor" ? "active" : ""}" aria-pressed="${coachMode === "mentor"}" data-coach="mentor">Mentor coaching</button><button class="coach-toggle ${coachMode === "learner" ? "active" : ""}" aria-pressed="${coachMode === "learner"}" data-coach="learner">Learner coaching</button></div><label for="coach-skill" class="sr-only">Coach topic</label><select id="coach-skill" class="input coach-select">${d.skills.map((s, i) => `<option value="${i}" ${i === coachSkillIndex ? "selected" : ""}>Topic: ${E(s)}</option>`).join("")}</select><button class="btn outline small coach-pin" data-coach="pin" aria-pressed="${coachPinned}">${coachPinned ? "Unpin tip ✓" : "Pin tip"}</button></div></div><div class="coach-tip" id="coach-tip"><span class="coach-context">${coachMode === "mentor" ? "💡 Teaching Move" : "🚀 Practice Drill"}</span><span id="coach-tip-text">${E(tip)}</span></div><div class="coach-bottom"><div class="coach-progress" aria-label="Choose a coaching tip">${d.tips.map((_,i)=>`<button type="button" class="coach-dot ${i===coachIndex?'active':''}" data-coach-index="${i}" aria-label="Tip ${i+1} of ${d.tips.length}" ${i===coachIndex?'aria-current="true"':''}><span></span></button>`).join("")}${!d.tips.length ? '<span class="coach-empty">Custom skill · curated tips unavailable</span>' : ''}</div><div class="coach-actions"><button class="btn text" data-coach="copy" ${d.tips.length ? "" : "disabled"}>Copy</button><button class="btn text" data-coach="next" ${d.tips.length ? "" : "disabled"}>Next tip ↻</button></div></div></section>`;
+  const tips = coachDeck();
+  if (coachIndex >= tips.length) coachIndex = 0;
+  const item = tips[coachIndex], label = item ? `${item.role === "mentor" ? "💡 Teaching" : "🚀 Learning"} · ${item.skill}` : "Your skills";
+  return `<section class="coach-panel" aria-label="Daily coach" tabindex="0" aria-describedby="coach-help"><div class="coach-header"><div class="coach-title"><div class="eyebrow" id="coach-eyebrow">${item?.custom ? "Custom skill · smart coaching mode" : "Daily coach · curated locally"}</div><h2>One useful idea, right now.</h2></div><button class="btn outline small coach-pin" data-coach="pin" aria-pressed="${coachPinned}">${coachPinned ? "Unpin tip ✓" : "Pin tip"}</button></div><p id="coach-help" class="sr-only">Tips change automatically. Use left and right arrow keys or swipe to browse. Pin to pause.</p><div class="coach-tip" id="coach-tip"><span class="coach-context">${E(label)}</span><span id="coach-tip-text">${E(item?.text || "Add a skill to get coaching tips.")}</span></div><div class="coach-bottom"><div class="coach-progress" aria-label="Choose a coaching tip group">${coachDots(tips.length)}</div><span class="coach-count">${tips.length ? `${coachIndex+1} / ${tips.length}` : "No tips"}</span><div class="coach-actions"><button class="btn text" data-coach="copy" ${tips.length ? "" : "disabled"}>Copy</button></div></div></section>`;
 }
 function updateCoachTip() {
-  const d = coachDeck(), text = $("#coach-tip-text"), tip = $("#coach-tip");
-  if (!text || !d.tips.length) return;
-  text.textContent = d.tips[coachIndex];
+  const tips=coachDeck(), text=$("#coach-tip-text"), tip=$("#coach-tip");
+  if (!text || !tips.length) return;
+  coachIndex=(coachIndex+tips.length)%tips.length;
+  const item=tips[coachIndex]; text.textContent=item.text;
+  $(".coach-context").textContent=`${item.role === "mentor" ? "💡 Teaching" : "🚀 Learning"} · ${item.skill}`;
+  $("#coach-eyebrow").textContent=item.custom ? "Custom skill · smart coaching mode" : "Daily coach · curated locally";
+  $(".coach-count").textContent=`${coachIndex+1} / ${tips.length}`;
+  const current=Math.floor(coachIndex*Math.min(5,tips.length)/tips.length);
+  document.querySelectorAll("[data-coach-index]").forEach((el,i)=>{el.classList.toggle("active",i===current);if(i===current)el.setAttribute("aria-current","true");else el.removeAttribute("aria-current");});
   tip.classList.remove("tip-animate"); void tip.offsetWidth; tip.classList.add("tip-animate");
-  document.querySelectorAll("[data-coach-index]").forEach((el,i)=>{
-    el.classList.toggle("active",i===coachIndex);
-    if(i===coachIndex) el.setAttribute("aria-current","true"); else el.removeAttribute("aria-current");
-  });
   coachElapsed=0;
 }
 // A monotonic clock keeps the progress indicator and rotation in sync, including pauses.
@@ -264,9 +279,9 @@ function coachTick(now) {
   const delta = coachLastTick ? Math.min(now - coachLastTick, 250) : 0;
   coachLastTick = now;
   const panel = $(".coach-panel"), active = panel && page === "home" && !coachPinned && !coachReducedMotion.matches && !document.hidden && !panel.matches(":hover") && !panel.contains(document.activeElement);
-  if (active && coachDeck().tips.length) {
+  if (active && coachDeck().length) {
     coachElapsed += delta;
-    if (coachElapsed >= 8000) { coachIndex = (coachIndex + 1) % coachDeck().tips.length; updateCoachTip(); }
+    if (coachElapsed >= 8000) { coachIndex = (coachIndex + 1) % coachDeck().length; updateCoachTip(); }
   }
   const bar = $(".coach-dot.active span");
   if(bar) bar.style.transform = `scaleX(${Math.min(1,coachElapsed/8000)})`;
@@ -461,7 +476,7 @@ document.addEventListener("click", async (e) => {
       localStorage.setItem("skillswap-au-v3-user", current);
       page = "home";
       tab = "all";
-      coachMode = "mentor"; coachSkillIndex = 0; coachIndex = 0; coachPinned = false; coachElapsed = 0;
+      coachIndex = 0; coachPinned = false; coachElapsed = 0;
       render();
       toast("Demo reset.");
     } else if (el.dataset.action === "request") {
@@ -488,7 +503,6 @@ document.addEventListener("change", (e) => {
     editDraft = null;
     quizOpen = false;
     quizReview = null;
-    coachSkillIndex = 0;
     coachIndex = 0;
     coachElapsed = 0;
     if (page === "form" || page === "roadmap") page = "profile";
@@ -571,21 +585,13 @@ document.addEventListener("click", async (e) => {
       let a = el.dataset.coach;
       if (a === "copy") {
         try {
-          const text = coachDeck().tips[coachIndex];
+          const text = coachDeck()[coachIndex]?.text;
           if (!navigator.clipboard?.writeText) throw Error("Clipboard unavailable");
           await navigator.clipboard.writeText(text); toast("Tip copied.");
         } catch { toast("Could not copy. Select the tip and copy it manually."); }
         return;
       }
-      if (a === "mentor" || a === "learner") {
-        coachMode = a;
-        coachSkillIndex = 0;
-        coachIndex = 0;
-      } else if (a === "pin") coachPinned = !coachPinned;
-      else if (a === "next") {
-        let d = coachDeck();
-        coachIndex = d.tips.length ? (coachIndex + 1) % d.tips.length : 0;
-      }
+      if (a === "pin") coachPinned = !coachPinned;
       coachElapsed = 0;
       render();
       return;
@@ -698,12 +704,7 @@ document.addEventListener("click", async (e) => {
 });
 document.addEventListener("change", async (e) => {
   try {
-    if (e.target.id === "coach-skill") {
-      coachSkillIndex = Number(e.target.value);
-      coachIndex = 0;
-      coachElapsed = 0;
-      render();
-    } else if (e.target.id === "plan-skill") {
+    if (e.target.id === "plan-skill") {
       planSkill = e.target.value;
       editDraft = null;
       quizOpen = false;
@@ -805,3 +806,16 @@ document.addEventListener("click", e => {
     document.querySelector('[data-learning="quiz"]')?.focus();
   }
 });
+
+// Browse the sliding coach without extra visible navigation buttons.
+document.addEventListener("keydown", e => {
+  if (e.target.classList?.contains("coach-panel") && ["ArrowLeft","ArrowRight"].includes(e.key)) {
+    e.preventDefault(); coachIndex += e.key === "ArrowRight" ? 1 : -1; updateCoachTip();
+  }
+});
+let coachSwipe = null;
+document.addEventListener("touchstart", e => { if(e.target.closest(".coach-tip") && e.touches.length===1) coachSwipe={x:e.touches[0].clientX,y:e.touches[0].clientY}; }, {passive:true});
+document.addEventListener("touchend", e => {
+  if(!coachSwipe || !e.changedTouches.length)return; const dx=e.changedTouches[0].clientX-coachSwipe.x, dy=e.changedTouches[0].clientY-coachSwipe.y; coachSwipe=null;
+  if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4){coachIndex += dx<0 ? 1 : -1; updateCoachTip();}
+}, {passive:true});
