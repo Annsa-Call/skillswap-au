@@ -1,0 +1,13 @@
+{
+  "name": "skillswap-au",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SkillSwap AU \u2014 Peer-to-peer non-monetary skill exchange marketplace for Air University students, featuring semantic skill matching, daily coaching tips, customizable 3-month learning roadmaps, and progressive checkpoint quizzes.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/core.test.js && node tests/api.test.js"
+  }
+}
